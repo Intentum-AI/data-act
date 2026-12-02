@@ -1,0 +1,2943 @@
+{
+  "catalogueVersion": "1.1",
+  "title": {
+    "et": "Intentumi standardekspordi veerukataloog",
+    "en": "Intentum standard export column catalogue"
+  },
+  "description": {
+    "et": "Register kirjeldab standardekspordi 22 kategooriat ja 169 CSV-veerukohta. Lepingujärgse üleandmise korral võivad standardfaile täiendada kliendipõhised CSV- või JSON-failid.",
+    "en": "The register describes the standard export’s 22 categories and 169 CSV column positions. A contractual transfer may also include supplementary customer-specific CSV or JSON files."
+  },
+  "format": {
+    "mediaType": "text/csv; charset=utf-8",
+    "encoding": "UTF-8",
+    "delimiter": ",",
+    "lineTerminator": "CRLF",
+    "quoteCharacter": "\"",
+    "quoteAllCells": true,
+    "escapeEmbeddedQuote": "\"\"",
+    "headerRow": true,
+    "oneFilePerCategory": true,
+    "archive": false,
+    "headerOrder": "as listed",
+    "nullEncoding": "empty cell",
+    "emptyStringDistinguishableFromNull": false,
+    "undefinedEncoding": "empty cell",
+    "booleanEncoding": "true or false",
+    "dateEncoding": "ISO 8601 UTC for date values",
+    "complexValueEncoding": "JSON text for arrays and objects",
+    "formulaProtection": {
+      "appliesTo": "string values",
+      "leadingCharacters": [
+        "=",
+        "+",
+        "-",
+        "@",
+        "\t",
+        "\r"
+      ],
+      "prefix": "'",
+      "note": {
+        "et": "Juhtmärgid \\t ja \\r tähistavad tabeldusmärki ja reavahetuse algusmärki; turvaülakoma on väärtuse osa. Algne tühi tekst ning null/puuduv väärtus ei ole CSV-s eristatavad.",
+        "en": "The \\t and \\r entries denote tab and carriage-return control characters; the protective apostrophe is part of the output value. Original empty text and null/missing values cannot be distinguished in CSV."
+      }
+    }
+  },
+  "access": {
+    "transport": "HTTPS",
+    "authenticated": true,
+    "uiPath": "/settings/data",
+    "apiPaths": [
+      {
+        "method": "POST",
+        "path": "/privacy/exports",
+        "purpose": {
+          "et": "Telli valitud kategooriad; administraator.",
+          "en": "Request selected categories; administrator."
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/privacy/exports/:id",
+        "purpose": {
+          "et": "Vaata ekspordi olekut; administraator.",
+          "en": "Read export status; administrator."
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/privacy/exports/:id/files/:category",
+        "purpose": {
+          "et": "Laadi alla üks CSV; tellija või sama kliendi administraator.",
+          "en": "Download one CSV; requester or an administrator of the same customer."
+        }
+      }
+    ],
+    "apiPathScope": "Relative to the server API base, not the public website root.",
+    "requestBody": {
+      "categories": "Non-empty array of unique category names listed below."
+    },
+    "oneConcurrentQueuedOrRunningExportPerCustomer": true
+  },
+  "lifecycle": {
+    "readyFileLifetimeDays": 7,
+    "note": {
+      "et": "Automaatselt koostatud fail aegub seitsme päeva pärast. Lepingu järgi kestab väljavõtmisperiood tavapärasel lõpetamisel 30 kalendripäeva teenuse lõppemisest ning teenuse vahetamisel vähemalt 30 kalendripäeva üleminekuperioodi lõpust. Kui link selle aja jooksul aegub, korraldab Herald turvalise kordusväljastamise. Kordusväljastamisel arvestatakse vahepealseid parandusi, kustutamisi ja kasutusõiguste muutusi.",
+      "en": "An automated file expires after seven days. The contractual retrieval period is 30 calendar days from ordinary service termination or, when switching, at least 30 calendar days after the transition ends. If a link expires within that period, Herald arranges secure reissue, taking account of later corrections, erasure and changes in rights of use."
+    },
+    "ordinaryTerminationRetrievalCalendarDays": 30,
+    "switchingRetrievalMinimumCalendarDays": 30,
+    "contact": "ian@intentum.ee"
+  },
+  "conventions": [
+    {
+      "et": "Kõik CSV-väljad on tekst. valueType näitab lähteväärtuse tüüpi. CSV lugemisel määrab tüübi vastuvõttev süsteem.",
+      "en": "Every CSV cell is text. valueType describes the type of the original value. The receiving system determines types when reading a CSV."
+    },
+    {
+      "et": "Iga faili väljad ja nende järjekord on loetletud. Identifikaatorid aitavad faile seostada, kuid kõigi viidatud kirjete olemasolu ekspordis ei ole tagatud.",
+      "en": "Columns and their order are listed for every file. Identifiers help link files, but the export does not guarantee inclusion of every referenced record."
+    },
+    {
+      "et": "source ja createdAt on ühised päised. source on tehniline allikatunnus; research_results.createdAt tähendab committedAt aega ning onboarding.createdAt tähendab updatedAt aega.",
+      "en": "source and createdAt are common headers. source is a technical source label; research_results.createdAt represents committedAt and onboarding.createdAt represents updatedAt."
+    },
+    {
+      "et": "Puuduvat väärtust, nulli ja tühja teksti ei saa CSV-s üheselt eristada. Õiguste piirangu või eemaldamise tõttu võivad ka tavaliselt täidetud väljad olla tühjad.",
+      "en": "Missing values, nulls and empty strings are not distinguishable in CSV. Rights restrictions or suppression can also blank fields that normally have values."
+    },
+    {
+      "et": "Kataloog ei kitsenda lepingus lubatud ekspordi ulatust. Lepingujärgseks lõppeksportiks tuleb kontrollida ja täiendada allpool kirjeldatud standardekspordi katvust.",
+      "en": "This catalogue does not narrow the agreed contractual export scope. A contractual final export requires checking and supplementing the standard export coverage described below."
+    }
+  ],
+  "categoryCount": 22,
+  "columnPositionCount": 169,
+  "categories": [
+    {
+      "name": "members",
+      "title": {
+        "et": "Liikmesused",
+        "en": "Memberships"
+      },
+      "filenamePattern": "intentum-export-{exportId}-members.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "appUserId",
+        "role",
+        "isActive"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "appUserId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Jagatud kohaliku kasutaja tunnus, mida saab sama väärtuse olemasolul seostada members ja writing_profiles failide vahel. Täielikku kasutajaprofiili ei ekspordita.",
+              "en": "Shared local user identifier, usable to link members and writing_profiles when both contain the value. A complete user profile is not exported."
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "name": "role",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "isActive",
+          "valueType": "boolean",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "true / false",
+            "en": "true / false"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": [
+        {
+          "et": "Sisaldab liikmesuse ja kohaliku kasutaja tunnust, mitte kasutaja täielikku nime/e-posti profiili ega Clerki sessioone.",
+          "en": "Contains membership and local user identifiers, not a complete user name/email profile or Clerk sessions."
+        }
+      ]
+    },
+    {
+      "name": "companies",
+      "title": {
+        "et": "Kliendi ettevõtted",
+        "en": "Customer companies"
+      },
+      "filenamePattern": "intentum-export-{exportId}-companies.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "companyId",
+        "displayName",
+        "industryOverride",
+        "sizeOverride",
+        "countryOverride",
+        "selectedTenantContactId",
+        "contactsFetchedAt",
+        "archivedAt"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Kirje talletatud tehniline allikatunnus; see ei asenda täielikku päritoluteavet.",
+              "en": "Stored technical source label; it does not replace full provenance information."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "companyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Viide ühisele lähtekirjele; sellele tunnusele vastavat täielikku eraldi lähteandmete faili ei väljastata.",
+              "en": "Reference to a shared source record; no complete separate source-record file is provided for that identifier."
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "name": "displayName",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "industryOverride",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "sizeOverride",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "countryOverride",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 9,
+          "name": "selectedTenantContactId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "contacts",
+            "field": "id"
+          }
+        },
+        {
+          "position": 10,
+          "name": "contactsFetchedAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 11,
+          "name": "archivedAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": [
+        {
+          "et": "Sisaldab loetletud kliendikirje välju. Kogu ühise ettevõtte lähtekirje sisu ei ole selles CSV-s.",
+          "en": "Contains the listed customer-record fields, not every field in the shared company source record."
+        }
+      ]
+    },
+    {
+      "name": "company_identities",
+      "title": {
+        "et": "Ettevõtete identiteedid",
+        "en": "Company identities"
+      },
+      "filenamePattern": "intentum-export-{exportId}-company_identities.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "csvImportId",
+        "name",
+        "country",
+        "registryCode",
+        "registrationAuthority",
+        "domain",
+        "status"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "csvImportId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "csv_imports",
+            "field": "id"
+          }
+        },
+        {
+          "position": 6,
+          "name": "name",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "country",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "registryCode",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 9,
+          "name": "registrationAuthority",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 10,
+          "name": "domain",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 11,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "csv_imports",
+      "title": {
+        "et": "Impordiaruanded",
+        "en": "Import reports"
+      },
+      "filenamePattern": "intentum-export-{exportId}-csv_imports.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "fileName",
+        "totalRows",
+        "importedCount",
+        "report"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "fileName",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "totalRows",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "importedCount",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "report",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "contacts",
+      "title": {
+        "et": "Valitud kontaktid",
+        "en": "Selected contacts"
+      },
+      "filenamePattern": "intentum-export-{exportId}-contacts.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "revokedAt",
+        "id",
+        "tenantCompanyId",
+        "contactId",
+        "titleOverride",
+        "emailOverride",
+        "note",
+        "name",
+        "title",
+        "roles",
+        "businessEmail",
+        "emailStatus"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM (täielikult varjatud rea korral võib olla CONTACTPIT).",
+              "en": "Technical source label: INTENTUM (may become CONTACTPIT for a fully suppressed row)."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "revokedAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 6,
+          "name": "contactId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Viide ühisele lähtekirjele; sellele tunnusele vastavat täielikku eraldi lähteandmete faili ei väljastata.",
+              "en": "Reference to a shared source record; no complete separate source-record file is provided for that identifier."
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "name": "titleOverride",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "emailOverride",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 9,
+          "name": "note",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 10,
+          "name": "name",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 11,
+          "name": "title",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 12,
+          "name": "roles",
+          "valueType": "text-array",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekstide loend JSON-ina",
+            "en": "String array as JSON"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 13,
+          "name": "businessEmail",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 14,
+          "name": "emailStatus",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": [
+        {
+          "et": "Allikast tagasivõetud andmete välju võidakse tühjendada. Täielikult eemaldatud kontakti reas võivad alles jääda ainult source ja revokedAt.",
+          "en": "Source-revoked fields may be blanked. A fully suppressed contact row may retain only source and revokedAt."
+        }
+      ]
+    },
+    {
+      "name": "research_requests",
+      "title": {
+        "et": "Uurimispäringud",
+        "en": "Research requests"
+      },
+      "filenamePattern": "intentum-export-{exportId}-research_requests.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "criteria",
+        "status"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "criteria",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "research_results",
+      "title": {
+        "et": "Uurimistulemuste lehtede metaandmed",
+        "en": "Research result page metadata"
+      },
+      "filenamePattern": "intentum-export-{exportId}-research_results.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "researchRequestId",
+        "resultRevision",
+        "pageNumber"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: CONTACTPIT.",
+              "en": "Technical source label: CONTACTPIT."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "CSV päis on createdAt; väärtus pärineb väljast committedAt.",
+              "en": "CSV header is createdAt; its value comes from committedAt."
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "researchRequestId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "research_requests",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "resultRevision",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "pageNumber",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": [
+        {
+          "et": "Ainult tulemuste lehe metaandmed; lehel talletatud items ja failedSources ei kuulu praegusesse standardeksporti.",
+          "en": "Page metadata only; stored items and failedSources are not included in the current standard export."
+        }
+      ]
+    },
+    {
+      "name": "drafts",
+      "title": {
+        "et": "Kirjamustandid",
+        "en": "Message drafts"
+      },
+      "filenamePattern": "intentum-export-{exportId}-drafts.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "channel",
+        "approvalState",
+        "subject",
+        "body",
+        "linkedinText",
+        "callOpener",
+        "callScript"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "channel",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "approvalState",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "subject",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "body",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 9,
+          "name": "linkedinText",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 10,
+          "name": "callOpener",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 11,
+          "name": "callScript",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "draft_versions",
+      "title": {
+        "et": "Mustandite versioonid",
+        "en": "Draft versions"
+      },
+      "filenamePattern": "intentum-export-{exportId}-draft_versions.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "draftId",
+        "version",
+        "channel",
+        "subject",
+        "body",
+        "linkedinText",
+        "callOpener",
+        "callScript"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "draftId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "drafts",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "version",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "channel",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "subject",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "body",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 9,
+          "name": "linkedinText",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 10,
+          "name": "callOpener",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 11,
+          "name": "callScript",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "draft_candidates",
+      "title": {
+        "et": "Mustandite kandidaadid",
+        "en": "Draft candidates"
+      },
+      "filenamePattern": "intentum-export-{exportId}-draft_candidates.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "draftId",
+        "subject",
+        "body",
+        "model"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "draftId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "drafts",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "subject",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "body",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "model",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generation_requests",
+      "title": {
+        "et": "Genereerimistaotlused",
+        "en": "Generation requests"
+      },
+      "filenamePattern": "intentum-export-{exportId}-generation_requests.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "status",
+        "output",
+        "model"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "output",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "name": "model",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "sales_actions",
+      "title": {
+        "et": "Müügitoimingud",
+        "en": "Sales actions"
+      },
+      "filenamePattern": "intentum-export-{exportId}-sales_actions.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "channel",
+        "result",
+        "occurredAt"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "channel",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "result",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "occurredAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": [
+        {
+          "et": "Praegune standardeksport ei sisalda sales_action.note märkmevälja ega kõiki seoste/tegija metaandmeid.",
+          "en": "The current standard export omits the sales_action.note field and some relationship/actor metadata."
+        }
+      ]
+    },
+    {
+      "name": "sales_action_corrections",
+      "title": {
+        "et": "Müügitoimingute parandused",
+        "en": "Sales action corrections"
+      },
+      "filenamePattern": "intentum-export-{exportId}-sales_action_corrections.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "salesActionId",
+        "reason",
+        "before",
+        "after"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "salesActionId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "sales_actions",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "reason",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "before",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "name": "after",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "deals",
+      "title": {
+        "et": "Tehingud",
+        "en": "Deals"
+      },
+      "filenamePattern": "intentum-export-{exportId}-deals.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "status",
+        "amount",
+        "currency",
+        "closedAt"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "amount",
+          "valueType": "decimal",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Kümnendarv tekstina",
+            "en": "Decimal as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Talletatud täpsus on 14 numbrit ja 2 kohta pärast koma; valuuta on eraldi väljas currency.",
+              "en": "Stored precision is 14 digits with scale 2; currency is the separate currency field."
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "name": "currency",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 8,
+          "name": "closedAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "signals",
+      "title": {
+        "et": "Signaalid",
+        "en": "Signals"
+      },
+      "filenamePattern": "intentum-export-{exportId}-signals.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "tenantCompanyId",
+        "type",
+        "occurredAt",
+        "details",
+        "revokedAt"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Kirje talletatud tehniline allikatunnus; see ei asenda täielikku päritoluteavet.",
+              "en": "Stored technical source label; it does not replace full provenance information."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 5,
+          "name": "type",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "occurredAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "details",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "name": "revokedAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "scores",
+      "title": {
+        "et": "Skoorid",
+        "en": "Scores"
+      },
+      "filenamePattern": "intentum-export-{exportId}-scores.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "tenantCompanyId",
+        "score",
+        "priority",
+        "breakdown"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 4,
+          "name": "score",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "priority",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "breakdown",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "follow_ups",
+      "title": {
+        "et": "Järeltegevused",
+        "en": "Follow-ups"
+      },
+      "filenamePattern": "intentum-export-{exportId}-follow_ups.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "tenantCompanyId",
+        "status",
+        "snoozedUntil",
+        "callbackDueAt"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "tenantCompanyId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "relation": {
+            "category": "companies",
+            "field": "id"
+          }
+        },
+        {
+          "position": 4,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "snoozedUntil",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "callbackDueAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "settings",
+      "title": {
+        "et": "Seadistused",
+        "en": "Settings"
+      },
+      "filenamePattern": "intentum-export-{exportId}-settings.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "webWeight",
+        "intentWeight",
+        "strategicWeight",
+        "signalPoints"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "webWeight",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "intentWeight",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "strategicWeight",
+          "valueType": "integer",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Täisarv tekstina",
+            "en": "Integer as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "signalPoints",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "et": "Praegu eksporditakse ainult kolme kaalu ja signalPoints väärtust. Näiteks lävendid, ajavöönd, lehemustrid ja decayRules ei ole kaasatud.",
+          "en": "Currently exports only three weights and signalPoints. Thresholds, time zone, page patterns and decayRules, for example, are not included."
+        }
+      ]
+    },
+    {
+      "name": "writing_context",
+      "title": {
+        "et": "Kirjutamiskontekst",
+        "en": "Writing context"
+      },
+      "filenamePattern": "intentum-export-{exportId}-writing_context.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "offer",
+        "targetRoles",
+        "brandTone",
+        "terminology"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "offer",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "targetRoles",
+          "valueType": "text-array",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekstide loend JSON-ina",
+            "en": "String array as JSON"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "brandTone",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "terminology",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "et": "Praeguses standardekspordis puuduvad bannedPhrases ja language.",
+          "en": "The current standard export omits bannedPhrases and language."
+        }
+      ]
+    },
+    {
+      "name": "writing_profiles",
+      "title": {
+        "et": "Kirjutamisprofiilid",
+        "en": "Writing profiles"
+      },
+      "filenamePattern": "intentum-export-{exportId}-writing_profiles.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "appUserId",
+        "signatureName",
+        "title",
+        "tone",
+        "linkedinUrl"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "appUserId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Jagatud kohaliku kasutaja tunnus, mida saab sama väärtuse olemasolul seostada members ja writing_profiles failide vahel. Täielikku kasutajaprofiili ei ekspordita.",
+              "en": "Shared local user identifier, usable to link members and writing_profiles when both contain the value. A complete user profile is not exported."
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "name": "signatureName",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "title",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "tone",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 7,
+          "name": "linkedinUrl",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "onboarding",
+      "title": {
+        "et": "Kasutuselevõtu edenemine",
+        "en": "Onboarding progress"
+      },
+      "filenamePattern": "intentum-export-{exportId}-onboarding.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "step",
+        "status"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "CSV päis on createdAt; väärtus pärineb väljast updatedAt.",
+              "en": "CSV header is createdAt; its value comes from updatedAt."
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "name": "step",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "status",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "audit_log",
+      "title": {
+        "et": "Auditilogi",
+        "en": "Audit log"
+      },
+      "filenamePattern": "intentum-export-{exportId}-audit_log.csv",
+      "header": [
+        "source",
+        "createdAt",
+        "id",
+        "action",
+        "entityType",
+        "entityId",
+        "before",
+        "after"
+      ],
+      "columns": [
+        {
+          "position": 1,
+          "name": "source",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Tehniline lähteväärtus: INTENTUM.",
+              "en": "Technical source label: INTENTUM."
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "name": "createdAt",
+          "valueType": "date-time",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "ISO 8601 kuupäev ja kellaaeg",
+            "en": "ISO 8601 date and time"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 3,
+          "name": "id",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 4,
+          "name": "action",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 5,
+          "name": "entityType",
+          "valueType": "text",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "Tekst",
+            "en": "Text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true
+        },
+        {
+          "position": 6,
+          "name": "entityId",
+          "valueType": "uuid",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "UUID tekstina",
+            "en": "UUID as text"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Viite tähendus sõltub entityType väärtusest; vastav tervikkirje ei pruugi standardekspordis sisalduda.",
+              "en": "Reference meaning depends on entityType; the corresponding complete record may not be included in the standard export."
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "name": "before",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "name": "after",
+          "valueType": "json",
+          "typeVerified": true,
+          "typeLabel": {
+            "et": "JSON-väärtus CSV-väljas",
+            "en": "JSON value in a CSV cell"
+          },
+          "csvCellType": "string",
+          "blankCellPossible": true,
+          "notes": [
+            {
+              "et": "Pesastatud kuju sõltub väljast; selles kataloogis ei ole kontrollimata alamväljade skeemi oletatud.",
+              "en": "Nested shape depends on the field; this catalogue does not infer an unverified nested-field schema."
+            }
+          ]
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "lastUpdated": "2026-12-02"
+}
